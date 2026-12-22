@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Kestrel</title>
 <meta name="description" content="A fast 3D race along a high road above the clouds. Steer by touch or tilt, jump the gaps, beat three rivals. Plays in your browser.">
+<meta name="build" content="4b61cb01">
 <link rel="canonical" href="https://bhuvanavasan.github.io/kestrel/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://bhuvanavasan.github.io/kestrel/">
 <meta property="og:title" content="Kestrel, race the high road"><meta property="og:description" content="A fast 3D race along a high road above the clouds. Steer by touch or tilt, jump the gaps, beat three rivals. Plays in your browser.">
@@ -853,7 +854,9 @@ function roomPump(t){
   if(!waiting)show('solo1',!n);
   show('quakeb',C.state==='racing'&&R&&R.kind==='net'&&mode==='race');set($('quakeb'),'className',$('quakeb').classList.contains('off')?'off':t+(ROOM.off||0)-C.quake>7000?'':'used')}
 const RACE_MAX=150000,// always the public address: a copy running on someone's own computer cannot be opened by anyone else
-  inviteUrl=()=>{const c=document.querySelector('link[rel=canonical]');return(c?c.href:location.origin+location.pathname)+'#race='+ROOM.code};
+  inviteUrl=()=>{const c=document.querySelector('link[rel=canonical]');const v=document.querySelector('meta[name=build]');
+    // the version makes the friend's browser fetch the same game, not an older copy it may have saved
+    return(c?c.href:location.origin+location.pathname)+(v?'?v='+v.content:'')+'#race='+ROOM.code};
 function friendRace(){saveName();audioOn();
   if(!ROOM.code){const a='abcdefghjkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(10));openRoom([...b].map(v=>a[v%31]).join(''),true);
     try{sessionStorage.setItem('kestrel.host',ROOM.code)}catch(e){}history.replaceState(null,'','#race='+ROOM.code)}
