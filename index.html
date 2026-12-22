@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Kestrel</title>
 <meta name="description" content="A fast 3D race along a high road above the clouds. Steer by touch or tilt, jump the gaps, beat three rivals. Plays in your browser.">
-<meta name="build" content="69ae486b">
+<meta name="build" content="ded02599">
 <link rel="canonical" href="https://bhuvanavasan.github.io/kestrel/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://bhuvanavasan.github.io/kestrel/">
 <meta property="og:title" content="Kestrel, race the high road"><meta property="og:description" content="A fast 3D race along a high road above the clouds. Steer by touch or tilt, jump the gaps, beat three rivals. Plays in your browser.">
@@ -155,7 +155,7 @@ h1+p{text-align:center;font-size:18px;text-shadow:0 1px 8px #0a2228}
 <button class="link off" id="solo2">Race alone instead</button>
 </div></div>
 <div class="layer screen off" id="help" role="dialog" aria-labelledby="hh"><div class="panel"><h2 id="hh"></h2><p id="ht"></p><button class="big off" id="hgo">Open the secure page</button><button class="link" id="hx">Close</button></div></div>
-<div class="layer screen off" id="room" role="dialog" aria-labelledby="rmh"><div class="panel"><h2 id="rmh">Race a friend</h2><p>Send them the link. They open it on their phone, anywhere in the world, and you race live.</p><p id="rstat" role="status"></p><button class="big" id="rsend">Send the link</button><p class="hint" id="rcopy"></p><button class="opt" id="rwatch">Just watch and cause trouble</button><button class="link" id="rx">Back</button></div></div>
+<div class="layer screen off" id="room" role="dialog" aria-labelledby="rmh"><div class="panel"><h2 id="rmh">Race a friend</h2><p>Send them the link. They open it on their phone, anywhere in the world, and you race live.</p><p id="rstat" role="status"></p><button class="big" id="rsend">Send the link</button><button class="opt off" id="rpaste">Join with a copied link</button><p class="hint" id="rcopy"></p><button class="opt" id="rwatch">Just watch and cause trouble</button><button class="link" id="rx">Back</button></div></div>
 <div class="layer screen off" id="halt" role="dialog" aria-labelledby="hh1"><div class="panel"><h2 id="hh1"></h2><p id="ht1"></p><button class="big" id="hgo1">Carry on</button><button class="link" id="hend">End the race</button></div></div>
 <div class="layer screen off" id="hop" role="dialog" aria-labelledby="oh"><div class="panel"><h2 id="oh"></h2><p id="ot"></p><ol id="ol"></ol><button class="big" id="ogo"></button><button class="link" id="ox">Play in this window instead</button></div></div>
 <button id="mute" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="#fff3dc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="#fff3dc"/><path class="w" d="M15.5 9a4.5 4.5 0 010 6M18.3 6.3a8.3 8.3 0 010 11.4"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
@@ -580,7 +580,7 @@ const SFX={orb(){const t=now();orbStep=t-orbT<700?min(orbStep+1,9):0;orbT=t;cons
   quake(){for(let i=0;i<3;i++)tone(330,A.c?A.c.currentTime+i*.36:0,.3,'square',.15,247);tone(48,0,2,'sawtooth',.4,31);hiss(0,2.1,130,1.2,'lowpass',70)},
   shook(){hiss(0,.8,500,1,'lowpass',60);tone(80,0,.7,'sine',.8,28)},safe(){[74,78,81,86].forEach((n,i)=>tone(hz(n),A.c?A.c.currentTime+i*.06:0,.25,'triangle',.2))},
   pass(){tone(hz(81),0,.1,'triangle',.18);tone(hz(86),A.c?A.c.currentTime+.08:0,.2,'triangle',.18)},win(){[62,66,69,74,78,81,86].forEach((n,i)=>tone(hz(n),A.c?A.c.currentTime+i*.09:0,.5,'triangle',.22))}};
-const sfx=n=>{if(A.c&&!A.mute&&A.c.state==='running')try{SFX[n]()}catch(e){}};
+const sfx=n=>{if(SHELL&&BUZZ[n])SHELL({do:'buzz',kind:BUZZ[n]});if(A.c&&!A.mute&&A.c.state==='running')try{SFX[n]()}catch(e){}};
 // Driving loop in D mixolydian; layers open up with A.heat (0 title, 1 race, 2 mid, 3 last stretch)
 const BASS=[38,38,36,43],LEAD=[74,0,78,0,81,0,79,78,0,76,0,74,76,0,71,0,74,0,78,0,83,0,81,79,0,78,0,76,78,0,74,0];
 function music(){const c=A.c;if(!c||c.state!=='running'||document.hidden)return;if(A.next<c.currentTime-.3)A.next=c.currentTime+.05;
@@ -686,7 +686,7 @@ function toRace(){mode='race';HANG=false;show('hangar',0);show('title',0);show('
 function solo(){setup({seed:random()*4294967296,start:now()+3600,kind:'solo'});toRace()}
 const online=()=>NET.ok&&now()-NET.last<2500;
 function saveName(){NAME=($('name').value||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,3);if(!NAME)NAME=NAMES[random()*10|0];while(NAME.length<3)NAME+='A';$('name').value=NAME;store('name',NAME)}
-function pressRace(){saveName();audioOn();if(TILT.want&&window.isSecureContext)tiltOn();if(ROOM.code&&!ROOM.peers.size){if(ROOM.host)show('room',1);return}if(waiting){waiting=false;pend=null;label();return}
+function pressRace(){saveName();audioOn();if(TILT.want&&(SHELL||window.isSecureContext))tiltOn();if(ROOM.code&&!ROOM.peers.size){if(ROOM.host)show('room',1);return}if(waiting){waiting=false;pend=null;label();return}
   const st=NET.st;if(!online()){solo();return}
   if(st&&st.players.length>=4&&!st.players.some(p=>p.id===ID)){solo();return}
   waiting=true;NET.tries=0;pend='go';label()}
@@ -737,10 +737,20 @@ $('ogo').onclick=async()=>{
 $('ox').onclick=()=>show('hop',0);
 if(SIGNIN)hop(location.search==='?go'?1:0);
 
+// ---------- Inside the iPhone and Android apps ----------
+// The app wraps this same page and lends it what a web page cannot have: vibration, the share sheet, tilt without a prompt
+const SHELL=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.kestrel?m=>webkit.messageHandlers.kestrel.postMessage(m):window.KestrelApp?m=>KestrelApp.post(JSON.stringify(m)):null;
+const BUZZ={hit:'heavy',shook:'heavy',fall:'heavy',land:'medium',turbo:'medium',boost:'light',near:'light',orb:'light',safe:'medium',win:'success'};
+const codeIn=t=>{const m=/(?:#race=|race\/|^\s*)([a-z0-9]{10})\s*$/.exec(String(t||''));return m&&m[1]};
+function joinRace(text){const c=codeIn(text);if(c)location.hash='#race='+c;else $('rcopy').textContent='That is not a Kestrel race link. Copy the whole link your friend sent, then try again.'}
+window.nativeJoin=joinRace;window.nativeTilt=(gx,gy,angle)=>{if(TILT.on)tiltFrom(-gx,-gy,angle)};
+window.nativeHidden=h=>{if(h&&R&&ROOM.code&&mode==='race'&&ROOM.host)ask('stop')};
+if(SHELL&&!BOARD){show('rpaste',1);$('rpaste').onclick=()=>SHELL({do:'paste'})}
+
 // ---------- Installing as an app ----------
 const APP=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 let installer=null;
-if(!BOARD){
+if(!BOARD&&!SHELL){
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e});
   addEventListener('appinstalled',()=>show('inst',0));
@@ -753,9 +763,10 @@ if(!BOARD){
 const TILT={want:store('tilt')==='1',on:false,live:false,v:0};
 function tiltRead(e){
   if(e.beta==null||e.gamma==null)return;
-  // Which way is up, seen from the phone; then how far the screen's right edge has dropped
-  const b=e.beta*PI/180,g=e.gamma*PI/180,ux=-cos(b)*sin(g),uy=sin(b);
-  let a=screen.orientation&&screen.orientation.angle!=null?screen.orientation.angle:+window.orientation||0;
+  const b=e.beta*PI/180,g=e.gamma*PI/180;
+  tiltFrom(-cos(b)*sin(g),sin(b),screen.orientation&&screen.orientation.angle!=null?screen.orientation.angle:+window.orientation||0)}
+// Takes which way is up, seen from the phone, and works out how far the screen's right edge has dropped
+function tiltFrom(ux,uy,a){
   if(turned)a+=90;a*=PI/180;
   const deg=-Math.asin(clamp(ux*cos(a)-uy*sin(a),-1,1))*180/PI,want=clamp((abs(deg)<1.5?0:deg-Math.sign(deg)*1.5)/22,-1,1);
   TILT.v=TILT.live?mix(TILT.v,want,.4):want;TILT.live=true}
@@ -763,9 +774,10 @@ function options(){
   $('tilt').setAttribute('aria-pressed',TILT.want);$('land').setAttribute('aria-pressed',LAND);
   $('how').textContent=!TILT.want&&!BOARD&&!matchMedia('(pointer:coarse)').matches&&!navigator.maxTouchPoints?'Arrow keys to steer, space to jump and again in the air, shift for turbo.':TILT.want?'Tilt to steer. Tap anywhere to jump, and again in the air. Tap turbo when it glows.':'Hold a side to steer. Swipe up to jump, and again in the air. Tap turbo when it glows.'}
 function help(title,text,link){$('hh').textContent=title;$('ht').textContent=text;show('hgo',link);show('help',1)}
-function tiltOff(){TILT.want=TILT.on=TILT.live=false;TILT.v=0;removeEventListener('deviceorientation',tiltRead);options()}
+function tiltOff(){if(SHELL)SHELL({do:'tilt',on:false});TILT.want=TILT.on=TILT.live=false;TILT.v=0;removeEventListener('deviceorientation',tiltRead);options()}
 async function tiltOn(){                                  // call from a tap: iPhones insist on it
   if(TILT.on)return;
+  if(SHELL){TILT.want=TILT.on=true;options();SHELL({do:'tilt',on:true});return}
   if(!window.isSecureContext){tiltOff();
     help('Tilt needs the secure page','Phones only share tilt with secure pages. Open https://'+location.hostname+' in Safari or Chrome. It will warn you, because this board made its own certificate. That is expected for your own board: '+(ANDROID?'tap Advanced, then Proceed to '+location.hostname+'.':'tap Show Details, then visit this website.'),1);return}
   if(!window.DeviceOrientationEvent){tiltOff();help('No tilt sensor','This device does not offer tilt. You can still steer by touch.',0);return}
@@ -789,7 +801,8 @@ function hangar(){
     for(let v=0;v<n;v++){const b=document.createElement('button');b.setAttribute('aria-label',title[i]+', '+names[i][v]);if(color[i])b.style.background=color[i][v][1]==='rainbow'?'conic-gradient(#f55,#fd5,#5e7,#5df,#75f,#f5b,#f55)':color[i][v][1];else b.textContent=names[i][v];b.onclick=()=>setLook(k,v);set_.append(b)}
     row.append(set_);box.append(row)});
   PARTS.forEach(([k],i)=>{const row=box.children[i];row.firstChild.textContent=color[i]?title[i]+': '+names[i][LOOK[k]]:title[i];[...row.lastChild.children].forEach((b,v)=>b.setAttribute('aria-pressed',LOOK[k]===v))})}
-$('jet').onclick=()=>{HANG=true;hangar();show('title',0);show('hangar',1)};
+$('jet').onclick=()=>{HANG=true;for(const o of orbV)if(o!=null)hide(world,o,24);   // nothing in front of the jet
+  hangar();show('title',0);show('hangar',1)};
 $('jdone').onclick=()=>{HANG=false;show('hangar',0);show('title',1)};
 $('jrand').onclick=()=>{let c=0;PARTS.forEach(([k,n],i)=>c|=(random()*n|0)<<i*4);LOOK=look(c);setLook('shape',LOOK.shape)};
 
@@ -809,7 +822,7 @@ document.addEventListener('touchstart',e=>{audioOn();for(const t of e.changedTou
   tid=t.identifier;tx0=px(t);path=[[now(),py(t)]];side=tx0<VW/2?-1:1;IN.steer=side*.5}},{passive:false});
 document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('.chips'))return;e.preventDefault();for(const t of e.changedTouches)if(t.identifier===tid){
   IN.steer=clamp(side*.5+(px(t)-tx0)/70,-1,1);if(swiped(py(t)))jump()}},{passive:false});
-const tend=e=>{for(const t of e.changedTouches)if(t.identifier===tid){tid=null;IN.steer=0;for(const o of e.touches)if(racing()&&!isUI(o.target)){tid=o.identifier;tx0=px(o);path=[[now(),py(o)]];side=tx0<VW/2?-1:1;IN.steer=side*.5;break}}audioOn();if(TILT.want&&!TILT.on&&window.isSecureContext)tiltOn()};
+const tend=e=>{for(const t of e.changedTouches)if(t.identifier===tid){tid=null;IN.steer=0;for(const o of e.touches)if(racing()&&!isUI(o.target)){tid=o.identifier;tx0=px(o);path=[[now(),py(o)]];side=tx0<VW/2?-1:1;IN.steer=side*.5;break}}audioOn();if(TILT.want&&!TILT.on&&(SHELL||window.isSecureContext))tiltOn()};
 document.addEventListener('touchend',tend);document.addEventListener('touchcancel',tend);
 for(const n of['gesturestart','contextmenu','dblclick','selectstart'])document.addEventListener(n,e=>{if(e.target.id!=='name')e.preventDefault()},{passive:false});
 $('turbo').addEventListener('mousedown',turbo);
@@ -867,7 +880,8 @@ function dial(l){
     while(i+1<b.length){const type=b[i++]>>4;let n=0,s=1,d;do{d=b[i++];n+=(d&127)*s;s*=128}while(d&128);const end=i+n;if(end>b.length)return;
       if(type===2)ws.send(mpkt(130,[0,1,...mstr(topic()),0]));
       else if(type===9)l.ready=true;
-      else if(type===3&&n<900){let m=null;try{m=JSON.parse(dec.decode(b.subarray(i+2+(b[i]<<8|b[i+1]),end)))}catch(x){}if(Array.isArray(m))hear(m)}
+      else if(type===3&&n<900){let m=null;try{m=JSON.parse(dec.decode(b.subarray(i+2+(b[i]<<8|b[i+1]),end)))}catch(x){}if(Array.isArray(m)){hear(m);
+          if(now()-(ROOM.ran||0)>120)roomPump(now())}}   // drawing nearly stops in a background tab, messages do not
       i=end}}}
 function say(m){const p=mpkt(48,[...mstr(topic()),...enc.encode(JSON.stringify(m))]);for(const l of ROOM.links)if(l.ready&&l.ws&&l.ws.bufferedAmount<4000)l.ws.send(p)}
 // Everything heard comes from strangers as far as we know: numbers are clamped, names cut to three letters
@@ -933,6 +947,7 @@ function openRoom(code,host){ROOM.code=code;ROOM.host=host;ROOM.off=host?0:null;
 function mine(){const m=R&&R.kind==='net'?R.me:null,o={id:ID,name:NAME||'NEW',d:0,x:0,h:0,v:0,f:0,ms:0};
   if(m&&rt()>0){const h=m.y-gy(T,m.d);o.d=(m.d-S0)*10|0;o.x=m.x*100|0;o.h=h*100|0;o.v=m.v*10|0;o.f=(m.on?1:0)|(m.crash>0?2:0)|(h>.25?4:0)|(m.fin?8:0);o.ms=m.fin|0}return o}
 function roomPump(t){
+  ROOM.ran=t;
   const C=ROOM.c,live=R&&R.kind==='net'&&(mode==='race'||mode==='finish')&&rt()>-1;
   for(const l of ROOM.links)if(!l.ready&&t>l.at){if(l.ws){const w=l.ws;l.ws=null;try{w.close()}catch(e){}}dial(l)}
   for(const[id,p]of ROOM.peers)if(t-p.seen>7000)ROOM.peers.delete(id);
@@ -979,6 +994,7 @@ function friendRace(){saveName();audioOn();
 async function sendInvite(){
   if(ROOM.peers.size){show('room',0);pressRace();return}
   const url=inviteUrl();
+  if(SHELL){SHELL({do:'share',text:(NAME||'A friend')+' wants to race you in Kestrel',url});ROOM.shared=true;return}
   try{if(navigator.share)await navigator.share({title:'Kestrel',text:(NAME||'A friend')+' wants to race you in Kestrel',url});else{await navigator.clipboard.writeText(url);$('rcopy').textContent='Link copied. Paste it in a message to your friend.'}ROOM.shared=true}
   catch(e){$('rcopy').textContent=url}}
 if(!BOARD){
@@ -1108,7 +1124,7 @@ let paused=false;
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();paused=true;setTimeout(()=>location.reload(),600)});
 function fail(s){$('title').innerHTML='';const p=document.createElement('p');p.style.cssText='margin:auto;max-width:300px;text-align:center;font-size:20px';p.textContent=s;$('title').append(p)}
 if(!gl)fail('Kestrel needs WebGL to draw the track. Open this page in Safari, or turn WebGL on in its settings.');
-else{try{initGL();size();options();if(TILT.want&&!window.isSecureContext)TILT.want=false,options();tops();demo();loop()}catch(e){fail('The graphics did not start on this device. '+(e.message||''))}}
+else{try{initGL();size();options();if(TILT.want&&!SHELL&&!window.isSecureContext)TILT.want=false,options();tops();demo();loop()}catch(e){fail('The graphics did not start on this device. '+(e.message||''))}}
 window.__game={get state(){const m=R&&R.me;return{mode,kind:R&&R.kind,time:R?rt():0,seed:T&&T.seed,rank:R&&R.cars[heroI].rank,d:m?m.d-S0:0,len:T?T.fin-S0:0,x:m?m.x:0,h:m?m.y-gy(T,m.d):0,v:m?m.v:0,meter:m?m.m:0,turbo:m?m.on:false,fin:m?m.fin:0,dpr,ms:FT,online:NET.ok,verts:world.n+deck.n,cars:R?R.cars.map(c=>[c.name,c.kind,c.d-S0|0,c.fin]):[]}},
   start(seed){if(seed==null)return pressRace();saveName();setup({seed,start:now()+3600,kind:'solo'});toRace()},
   setInput(i){if(!i){manual=null;return}manual={steer:i.steer};if(i.jump)jump();if(i.turbo)turbo()},quake(){addQuake(now()+1200)},
