@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Kestrel</title>
 <meta name="description" content="A fast 3D race along a high road above the clouds. Steer by touch or tilt, jump the gaps, beat three rivals. Plays in your browser.">
-<meta name="build" content="e54358da">
+<meta name="build" content="69559ca6">
 <link rel="canonical" href="https://bhuvanavasan.github.io/kestrel/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://bhuvanavasan.github.io/kestrel/">
 <meta property="og:title" content="Kestrel, race the high road"><meta property="og:description" content="A fast 3D race along a high road above the clouds. Steer by touch or tilt, jump the gaps, beat three rivals. Plays in your browser.">
@@ -665,7 +665,8 @@ function roster(hum){// humans first (ordered by id), rivals fill the rest
     l.forEach((id,i)=>{if(id===ID){const m=car('me',i,NAME||'YOU',HUE[0],R.me=R.me||reset(racer(ID,i,0),T));if(R.tick<2){R.me.slot=i;reset(R.me,T)}m.id=ID;dress(m,LOOK);cars.push(m)}
       else{const p=hum.find(q=>q.id===id),n=old.find(q=>q.id===id)||car('net',i,p.name,HUE[c],null);if(p.look>=0)dress(n,look(p.look));else{n.hue=HUE[c++];n.c=rgb(n.hue)}n.id=id;n.slot=i;n.x=n.nx=[-1.8,1.9,-5.4,5.4][i];n.seen=now();cars.push(n)}})}
   const first=R.kind==='demo'?1:cars.length,n=4-first;R.ai=makeRivals(T,n,first,R.kind==='demo'?1:ROOM.code&&R.kind!=='solo'?.88:cars.filter(q=>q.kind==='net').length?1:easeNow());
-  for(let i=0;i<n;i++){const k=R.kind==='demo'?cars[i+1]:car('ai',first+i,NAMES[((T.seed>>>3)+i*3)%10],HUE[0],null);k.sim=R.ai[i];if(R.kind!=='demo'){
+  for(let i=0;i<n;i++){let nm=(T.seed>>>3)+i*3;while(cars.some(o=>o.name===NAMES[nm%10]))nm++;   // never a player's name
+    const k=R.kind==='demo'?cars[i+1]:car('ai',first+i,NAMES[nm%10],HUE[0],null);k.sim=R.ai[i];if(R.kind!=='demo'){
     // rivals take paints nobody else is wearing
     let q=(T.seed>>>5)+i*3;const worn=cars.map(o=>o.hue);while(worn.includes(PAINT[q%10][1]))q++;dress(k,look(hash(T.seed,i,77)*5|0|q%10<<4|(hash(T.seed,i,78)*5|0)<<8));cars.push(k)}}
   R.cars=cars;if(R.kind==='demo')R.lead=cars[0].sim;heroI=max(0,cars.findIndex(q=>q.kind==='me'));tagsFor()}
@@ -725,7 +726,7 @@ function pressRace(){saveName();audioOn();if(TILT.want&&(SHELL||window.isSecureC
 function label(){const busy=waiting&&NET.st&&NET.st.state==='racing',t=waiting?(busy?'Waiting':'Starting'):null;$('go').textContent=t||'Race';$('again').textContent=t||'Race again';show('solo1',busy);show('solo2',busy)}
 $('go').onclick=$('again').onclick=pressRace;$('solo1').onclick=$('solo2').onclick=()=>{waiting=false;pend=null;saveName();solo()};
 $('name').value=NAME;$('name').addEventListener('input',e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,3);if(v!==e.target.value)e.target.value=v});
-$('name').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')e.target.blur()});$('name').addEventListener('blur',()=>{scrollTo(0,0);setTimeout(size,50)});$('name').addEventListener('focus',()=>size());
+$('name').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')e.target.blur()});$('name').addEventListener('blur',()=>{scrollTo(0,0);setTimeout(size,50)});$('name').addEventListener('focus',()=>{size();setTimeout(()=>$('name').select(),30)});
 const muteUI=()=>{$('mute').className=A.mute?'m':'';$('mute').setAttribute('aria-pressed',A.mute)};muteUI();
 $('mute').onclick=()=>{A.mute=!A.mute;store('mute',A.mute?'1':'0');muteUI();if(A.c)A.out.gain.setTargetAtTime(A.mute?0:.85,A.c.currentTime,.03);audioOn()};
 function tops(){const s=NET.st,b=+store('best')||0,l=s&&s.top&&s.top.length?s.top.slice(0,3).map(t=>t.name+' '+fmt2(t.ms)).join(', '):'';$('tops').textContent=l?'Best times: '+l:b?'Your best: '+fmt2(b):'First to the finish line sets the record'}
