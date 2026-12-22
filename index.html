@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Kestrel</title>
 <meta name="description" content="A fast 3D race along a high road above the clouds. Steer by touch or tilt, jump the gaps, beat three rivals. Plays in your browser.">
-<meta name="build" content="4b61cb01">
+<meta name="build" content="13f13e2d">
 <link rel="canonical" href="https://bhuvanavasan.github.io/kestrel/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://bhuvanavasan.github.io/kestrel/">
 <meta property="og:title" content="Kestrel, race the high road"><meta property="og:description" content="A fast 3D race along a high road above the clouds. Steer by touch or tilt, jump the gaps, beat three rivals. Plays in your browser.">
@@ -13,6 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314363f'/%3E%3Cpath d='M16 5l11 20-11-5-11 5z' fill='%23ffb02e'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#14363f">
 <style>
 :root{--ink:#10292f;--cream:#fff3dc;--gold:#ffb02e;--sea:#37e6cf;--red:#f0452c;
@@ -96,8 +97,8 @@ h1+p{text-align:center;font-size:18px;text-shadow:0 1px 8px #0a2228}
 .turn body{inset:auto;left:100%;top:0;width:var(--vw);height:var(--vh);transform-origin:0 0;transform:rotate(90deg)}
 .opt{flex:1;height:46px;border-radius:12px;background:#0d2b33cc;font-size:16px}
 .opt[aria-pressed=true]{background:var(--cream);color:var(--ink)}
-#help,#hop,#room{align-items:center;justify-content:center;background:#0d2b33f2;z-index:6;pointer-events:auto;overflow:auto}
-#help h2,#hop h2,#room h2{font:italic 800 34px/1.05 "Avenir Next Condensed","Avenir Next",sans-serif}
+#help,#hop,#room,#halt{align-items:center;justify-content:center;background:#0d2b33f2;z-index:6;pointer-events:auto;overflow:auto}
+#help h2,#hop h2,#room h2,#halt h2{font:italic 800 34px/1.05 "Avenir Next Condensed","Avenir Next",sans-serif}
 #hop ol{text-align:left;padding-left:22px;display:grid;gap:8px;font-size:17px}#hop b{white-space:nowrap}
 #room #rstat{color:var(--gold)}#rcopy{overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}#friend{flex:none;width:100%}
 #quakeb{position:absolute;left:var(--l);bottom:calc(var(--b) + 62px);width:84px;height:84px;border-radius:50%;background:#c92f18;font-size:17px;box-shadow:0 3px 10px #0a222888}#quakeb.used{opacity:.4}
@@ -105,7 +106,10 @@ h1+p{text-align:center;font-size:18px;text-shadow:0 1px 8px #0a2228}
 .watching #prank{display:grid}.watching #turbo,.watching #speed,.watching~* #quakeb,.watching #quakeb{display:none}
 #prank button{height:52px;border-radius:14px;background:#0d2b33d9;font-size:16px;text-shadow:none}#prank button:active{background:var(--cream);color:var(--ink)}#prank .used{opacity:.4}#pk-quake{grid-column:1/-1;background:#c92f18!important}
 #room .opt{flex:none}
-#help p,#hop p,#room p{font-size:17px;text-align:left}
+.wide #title .link{height:30px}.wide #title .panel{gap:7px}.wide #title h1{font-size:76px;margin-top:4px}.wide #title .big,.wide #name{height:54px}.wide #title .opt{height:40px}
+#halt{background:#0d2b33b8}#halt h2{font-size:52px}#halt p{text-align:center}
+#stop{position:absolute;right:var(--r);top:calc(var(--t) + 64px);width:74px;height:44px;border-radius:12px;background:#0d2b33c4;font-size:17px;text-shadow:none}
+#help p,#hop p,#room p,#halt p{font-size:17px;text-align:left}
 .wide .panel{gap:9px}
 @media(prefers-reduced-motion:reduce){#pop.a,#count.a{animation-name:fade}@keyframes fade{0%,100%{opacity:0}15%,75%{opacity:1}}}
 </style>
@@ -122,6 +126,7 @@ h1+p{text-align:center;font-size:18px;text-shadow:0 1px 8px #0a2228}
 <div id="tags"></div>
 <div id="pop"></div><div id="count"></div>
 <div id="quake"><b>Quake, jump</b><div><i></i></div></div>
+<button id="stop" class="off">Stop</button>
 <div id="prank"><button id="pk-left">Push left</button><button id="pk-hop">Bounce</button><button id="pk-right">Push right</button><button id="pk-slow">Slow down</button><button id="pk-flip">Swap steering</button><button id="pk-boost">Boost</button><button id="pk-quake">Quake</button><button id="pk-next" class="off">Next racer</button></div>
 <button id="quakeb" class="off">Quake</button>
 <button id="turbo" aria-label="Turbo"><svg viewBox="0 0 104 104"><circle class="d" cx="52" cy="52" r="43" fill="#10292fcc"/><circle cx="52" cy="52" r="47" fill="none" stroke="#10292f88" stroke-width="8"/><circle id="ring" cx="52" cy="52" r="47" fill="none" stroke="#37e6cf" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 400" transform="rotate(-90 52 52)"/></svg><b>Turbo</b></button>
@@ -133,6 +138,7 @@ h1+p{text-align:center;font-size:18px;text-shadow:0 1px 8px #0a2228}
 <div class="row"><input id="name" maxlength="3" aria-label="Your three letters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="big" id="go">Race</button></div>
 <div class="row"><button class="opt" id="tilt" aria-pressed="false">Tilt to steer</button><button class="opt" id="land" aria-pressed="false">Landscape</button></div>
 <button class="opt off" id="friend">Race a friend online</button>
+<button class="link off" id="inst">Get the app</button>
 <button class="link off" id="solo1">Race alone instead</button>
 <p class="hint" id="tops"></p>
 </div></div>
@@ -143,6 +149,7 @@ h1+p{text-align:center;font-size:18px;text-shadow:0 1px 8px #0a2228}
 </div></div>
 <div class="layer screen off" id="help" role="dialog" aria-labelledby="hh"><div class="panel"><h2 id="hh"></h2><p id="ht"></p><button class="big off" id="hgo">Open the secure page</button><button class="link" id="hx">Close</button></div></div>
 <div class="layer screen off" id="room" role="dialog" aria-labelledby="rmh"><div class="panel"><h2 id="rmh">Race a friend</h2><p>Send them the link. They open it on their phone, anywhere in the world, and you race live.</p><p id="rstat" role="status"></p><button class="big" id="rsend">Send the link</button><p class="hint" id="rcopy"></p><button class="opt" id="rwatch">Just watch and cause trouble</button><button class="link" id="rx">Back</button></div></div>
+<div class="layer screen off" id="halt" role="dialog" aria-labelledby="hh1"><div class="panel"><h2 id="hh1"></h2><p id="ht1"></p><button class="big" id="hgo1">Carry on</button><button class="link" id="hend">End the race</button></div></div>
 <div class="layer screen off" id="hop" role="dialog" aria-labelledby="oh"><div class="panel"><h2 id="oh"></h2><p id="ot"></p><ol id="ol"></ol><button class="big" id="ogo"></button><button class="link" id="ox">Play in this window instead</button></div></div>
 <button id="mute" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="#fff3dc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="#fff3dc"/><path class="w" d="M15.5 9a4.5 4.5 0 010 6M18.3 6.3a8.3 8.3 0 010 11.4"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 <script id="sim">
@@ -577,7 +584,8 @@ function roster(hum){// humans first (ordered by id), rivals fill the rest
   const first=R.kind==='demo'?1:cars.length,n=4-first;R.ai=makeRivals(T,n,first,R.kind==='demo'?1:ROOM.code&&R.kind!=='solo'?.88:cars.filter(q=>q.kind==='net').length?1:easeNow());
   for(let i=0;i<n;i++){const k=R.kind==='demo'?cars[i+1]:car('ai',first+i,NAMES[((T.seed>>>3)+i*3)%10],HUE[min(c++,3)],null);k.sim=R.ai[i];if(R.kind!=='demo')cars.push(k)}
   R.cars=cars;if(R.kind==='demo')R.lead=cars[0].sim;heroI=max(0,cars.findIndex(q=>q.kind==='me'));tagsFor()}
-const rt=()=>(now()-R.start)/1000;
+// Race time. While the race is stopped for everyone it stands still at R.hold, then runs on from R.goAt
+const rt=()=>{let t=now();if(R.hold)t=R.goAt&&t>=R.goAt?R.hold+t-R.goAt:R.hold;return(t-R.start)/1000},held=()=>!!(R&&R.hold&&!(R.goAt&&now()>=R.goAt));
 let waveAt=0;
 function addQuake(localMs){const k=floor((localMs-R.start)/1000*60)+QLAG;if(k<QLAG||R.quakes.includes(k))return;
   if(k<=R.tick){R.quakes.push(k);R.quakes.sort((a,b)=>a-b);redo()}else{R.quakes.push(k);if(R.cars[heroI]&&!R.cars[heroI].fin){waveAt=k;sfx('quake')}}}
@@ -676,6 +684,17 @@ $('ogo').onclick=async()=>{
 $('ox').onclick=()=>show('hop',0);
 if(SIGNIN)hop(location.search==='?go'?1:0);
 
+// ---------- Installing as an app ----------
+const APP=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+let installer=null;
+if(!BOARD){
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e});
+  addEventListener('appinstalled',()=>show('inst',0));
+  show('inst',!APP&&/Android|iPhone|iPad/.test(UA));
+  $('inst').onclick=()=>{if(installer){installer.prompt();installer=null;return}
+    help('Get the app',ANDROID?'In Chrome, open the menu with three dots, then tap Add to home screen, then Install.':'In Safari, tap the Share button, then Add to Home Screen, then Add. Open Kestrel from its new icon.',0)}}
+
 // ---------- Tilt ----------
 // Works like a steering wheel. Browsers only hand out sensor data on https pages, and iPhones also ask the player first.
 const TILT={want:store('tilt')==='1',on:false,live:false,v:0};
@@ -717,7 +736,7 @@ const isUI=t=>t.closest&&t.closest('button,input');
 const racing=()=>mode==='race';
 function jump(){IN.jump=true}
 function turbo(){IN.turbo=true}
-document.addEventListener('touchstart',e=>{audioOn();for(const t of e.changedTouches){if(t.target.closest&&t.target.closest('#turbo')){e.preventDefault();turbo();continue}if(t.target.closest&&t.target.closest('#quakeb')){e.preventDefault();pressQuake();continue}if(isUI(t.target))continue;
+document.addEventListener('touchstart',e=>{audioOn();for(const t of e.changedTouches){if(t.target.closest&&t.target.closest('#turbo')){e.preventDefault();turbo();continue}if(t.target.closest&&t.target.closest('#quakeb')){e.preventDefault();pressQuake();continue}if(t.target.closest&&t.target.closest('#stop')){e.preventDefault();ask('stop');continue}if(isUI(t.target))continue;
   if(!racing()){if(document.activeElement===$('name'))$('name').blur();continue}e.preventDefault();
   if(tid!==null||TILT.live){jump();continue}
   tid=t.identifier;tx0=px(t);path=[[now(),py(t)]];side=tx0<VW/2?-1:1;IN.steer=side*.5}},{passive:false});
@@ -766,7 +785,7 @@ function onState(j,t){
 // Anyone could listen on a public relay, so nothing personal is sent: three letters, a position, a finish time.
 const RELAYS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const ROOM={code:'',host:false,watch:false,links:[],peers:new Map(),off:null,rtt:1e9,seq:0,ctlSeq:-1,ctlId:0,sendAt:0,ctlAt:0,askAt:0,goAt:0,stAt:0,shared:false,
-  c:{race:0,state:'lobby',seed:0,start:0,quake:0,ids:[]}};
+  c:{race:0,state:'lobby',seed:0,start:0,quake:0,ids:[],hold:0,go:0,by:0,end:0}};
 const enc=new TextEncoder(),dec=new TextDecoder(),num=(v,a,b)=>clamp(+v||0,a,b);
 const mstr=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]};
 const mpkt=(h,b)=>{const l=[];let n=b.length;do{const d=n%128;n=n/128|0;l.push(n?d|128:d)}while(n);return new Uint8Array([h,...l,...b])};
@@ -791,34 +810,57 @@ function hear(m){
     if(!(m[2]>p.seq))return;p.seq=+m[2];p.seen=t;p.name=String(m[3]).toUpperCase().replace(/[^A-Z]/g,'').slice(0,3)||'NEW';
     p.d=num(m[4],-900,60000);p.x=num(m[5],-3000,3000);p.h=num(m[6],-9000,9000);p.v=num(m[7],0,2000);p.f=num(m[8],0,15)|0;p.ms=num(m[9],0,200000)|0;p.race=m[10]|0;p.ts=+m[11]||0;p.watch=!!m[12]}
   else if(m[0]==='c'&&!ROOM.host){if(id===ROOM.ctlId&&!(m[2]>ROOM.ctlSeq))return;ROOM.ctlId=id;ROOM.ctlSeq=+m[2];
-    C.race=m[3]|0;C.state=['lobby','countdown','racing'].includes(m[4])?m[4]:'lobby';C.seed=m[5]>>>0;C.start=+m[6]||0;C.quake=+m[7]||0;C.ids=(Array.isArray(m[8])?m[8]:[]).slice(0,4).map(q=>q|0);ROOM.ctlSeen=t}
+    C.race=m[3]|0;C.state=['lobby','countdown','racing'].includes(m[4])?m[4]:'lobby';C.seed=m[5]>>>0;C.start=+m[6]||0;C.quake=+m[7]||0;C.ids=(Array.isArray(m[8])?m[8]:[]).slice(0,4).map(q=>q|0);C.hold=+m[9]||0;C.go=+m[10]||0;C.by=m[11]|0;C.end=m[12]|0;ROOM.ctlSeen=t}
   else if(m[0]==='q'&&ROOM.host)say(['a',id,+m[2]||0,t]);
   else if(m[0]==='a'&&!ROOM.host&&id===ID){const r=t-m[2];if(r>=0&&r<4000&&r<ROOM.rtt+5){ROOM.rtt=r;ROOM.off=+m[3]+r/2-t}}
   else if(m[0]==='go'&&ROOM.host)begin();
   else if(m[0]==='k'&&ROOM.host)shakeRoad();
+  else if(m[0]==='z'&&ROOM.host)referee(m[2],id);
   else if(m[0]==='x'&&m[2]===ID){const p=ROOM.peers.get(id);if(p&&p.watch&&m[4]!==p.prank){p.prank=m[4];pranked(m[3],p.name==='NEW'?'Your friend':p.name)}}}
+// ---------- Stop for everyone ----------
+// Only the referee's phone changes the race, so all screens follow one decision. Others ask, and repeat until it shows.
+function referee(want,by){const C=ROOM.c,t=now();
+  if(want==='stop'&&C.state==='racing'&&!C.hold){C.hold=t;C.go=0;C.by=by}
+  else if(want==='go'&&C.hold&&!C.go)C.go=t+3200;
+  else if(want==='end'&&C.state==='racing'){C.state='lobby';C.end=C.race;C.hold=C.go=0}
+  else return;
+  ROOM.ctlAt=0}
+function ask(want){if(!ROOM.code||!R||(R.kind!=='net'&&R.kind!=='watch')||want==='stop'&&(rt()<.2||R.hold))return;
+  if(ROOM.host)referee(want,ID);else ROOM.ask={want,till:now()+3000,at:0}}
+function askPump(t,C){const a=ROOM.ask;if(!a)return;
+  if(a.want==='stop'?C.hold:a.want==='go'?C.go||!C.hold:C.end===R.num||C.state==='lobby'){ROOM.ask=null;return}
+  if(t>a.till){ROOM.ask=null;if(a.want==='end')endWatch();return}       // the referee is gone: leave on our own
+  if(t>a.at){a.at=t+300;say(['z',ID,a.want])}}
+function haltScreen(t,C){
+  const on=!!(R&&R.hold&&(R.kind==='net'||R.kind==='watch')&&(mode==='race'||mode==='finish')&&held());show('halt',on);
+  show('stop',!!(R&&(R.kind==='net'||R.kind==='watch')&&mode==='race'&&rt()>.2&&!R.hold));
+  if(!on)return;
+  const p=ROOM.peers.get(C.by),left=R.goAt?ceil((R.goAt-t)/1000):0;
+  set($('hh1'),'textContent',left?String(min(3,left)):'Race stopped');
+  set($('ht1'),'textContent',left?'Get ready':C.by===ID?'You stopped the race for everyone.':(p&&p.name!=='NEW'?p.name:'Your friend')+' stopped the race for everyone.');
+  show('hgo1',!left);show('hend',!left)}
 // ---------- Watching, and causing trouble ----------
 // A spectator can meddle with a racer. It happens on the racer's own phone, which always says who did it.
 const PRANKS={left:['pushed you left',900],right:['pushed you right',900],hop:['bounced you',1500],slow:['slowed you down',3500],flip:['swapped your steering',8000],boost:['gave you a boost',6000]};
 const PR={dir:0,push:0,flip:0,last:0,ready:{}};
 function pranked(kind,who){const t=now(),m=R&&R.kind==='net'&&R.me;
-  if(!Object.hasOwn(PRANKS,kind)||!m||mode!=='race'||m.fin||m.dead>0||rt()<1||t-PR.last<350)return;PR.last=t;
+  if(!Object.hasOwn(PRANKS,kind)||!m||mode!=='race'||m.fin||m.dead>0||held()||rt()<1||t-PR.last<350)return;PR.last=t;
   if(kind==='left'||kind==='right'){PR.dir=kind==='left'?-1:1;PR.push=t+320}
   else if(kind==='hop'){m.vy=max(0,m.vy)+11;m.gr=0;m.jt=.2}
   else if(kind==='slow'){m.v*=.6;m.on=false}
   else if(kind==='flip')PR.flip=t+2500;
   else{m.m=max(m.m,45);m.on=true}
   shake=max(shake,.5);R.cars[heroI].wob=max(R.cars[heroI].wob,.5);sfx(kind==='boost'?'turbo':'near');pop(who+' '+PRANKS[kind][0],kind==='boost'?'#9df7ea':'#ffb9a3')}
-function prank(kind){const c=R&&R.kind==='watch'&&R.cars[heroI],t=now();if(!c||c.kind!=='net'||c.fin||rt()<1||t<(PR.ready[kind]||0))return;
+function prank(kind){if(held())return;const c=R&&R.kind==='watch'&&R.cars[heroI],t=now();if(!c||c.kind!=='net'||c.fin||rt()<1||t<(PR.ready[kind]||0))return;
   PR.ready[kind]=t+PRANKS[kind][1];say(['x',ID,c.id,kind,random()*1e9|0]);sfx('near');pop(PRANKS[kind][0].replace('your',c.name+"'s").replace('you',c.name).replace(/^./,q=>q.toUpperCase()),'#ffe2a8')}
 function follow(){const l=R.cars.map((c,i)=>c.kind==='net'?i:-1).filter(i=>i>=0);if(l.length){heroI=l[(l.indexOf(heroI)+1)%l.length];camInit=true;lastRank=0}}
 function startWatch(j,start){setup({seed:j.seed,start,kind:'watch',num:j.race,humans:j.players});mode='race';waiting=false;pend=null;label();
   for(const i of['title','results','room'])show(i,0);$('hud').classList.add('on','watching');if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}
-function endWatch(){mode='title';$('hud').classList.remove('on','watching');show('title',1);demo()}
+function endWatch(){mode='title';ROOM.ask=null;show('halt',0);show('stop',0);show('quakeb',0);waiting=false;pend=null;label();$('hud').classList.remove('on','watching');show('title',1);demo()}
 const racers=()=>[...(ROOM.watch?[]:[ID]),...[...ROOM.peers.values()].filter(p=>!p.watch).map(p=>p.id)].slice(0,4).sort((a,b)=>a-b);
 function begin(){const C=ROOM.c;if(C.state!=='lobby'||!ROOM.peers.size||!racers().length)return;
-  C.state='countdown';C.race++;C.seed=random()*4294967296>>>0;C.start=now()+4600;C.quake=0;C.ids=racers();ROOM.ctlAt=0}
-function shakeRoad(){const C=ROOM.c,t=now();if(C.state==='racing'&&t-C.quake>7000){C.quake=t+1700;ROOM.ctlAt=0}}
+  C.state='countdown';C.race++;C.seed=random()*4294967296>>>0;C.start=now()+4600;C.quake=0;C.hold=C.go=0;C.ids=racers();ROOM.ctlAt=0}
+function shakeRoad(){const C=ROOM.c,t=now();if(C.state==='racing'&&!C.hold&&t-C.quake>7000){C.quake=t+1700;ROOM.ctlAt=0}}
 function pressQuake(){if(ROOM.host)shakeRoad();else say(['k',ID])}
 function openRoom(code,host){ROOM.code=code;ROOM.host=host;ROOM.off=host?0:null;ROOM.links=RELAYS.map(url=>({url,at:0,ready:false,ws:null}))}
 function mine(){const m=R&&R.kind==='net'?R.me:null,o={id:ID,name:NAME||'NEW',d:0,x:0,h:0,v:0,f:0,ms:0};
@@ -831,8 +873,9 @@ function roomPump(t){
   if(t>ROOM.sendAt){ROOM.sendAt=t+(live?90:450);say(['p',ID,ROOM.seq++,me.name,me.d,me.x,me.h,me.v,me.f,me.ms,R&&R.kind==='net'?R.num:0,ROOM.off===null?0:round(t+ROOM.off),ROOM.watch?1:0])}
   if(ROOM.host){
     if(C.state==='countdown'&&t>=C.start)C.state='racing';
-    if(C.state==='racing'&&(t-C.start>RACE_MAX||C.ids.every(id=>{if(id===ID)return me.ms||!R||R.kind!=='net'||mode==='results';const p=ROOM.peers.get(id);return!p||p.race===C.race&&p.ms})&&t-C.start>5000))C.state='lobby';
-    if(t>ROOM.ctlAt){ROOM.ctlAt=t+(C.state==='lobby'?500:200);say(['c',ID,ROOM.seq++,C.race,C.state,C.seed,round(C.start),round(C.quake),C.ids])}
+    if(C.hold&&C.go&&t>=C.go){C.start+=C.go-C.hold;C.hold=C.go=0;ROOM.ctlAt=0}
+    if(C.state==='racing'&&!C.hold&&(t-C.start>RACE_MAX||C.ids.every(id=>{if(id===ID)return me.ms||!R||R.kind!=='net'||mode==='results';const p=ROOM.peers.get(id);return!p||p.race===C.race&&p.ms})&&t-C.start>5000))C.state='lobby';
+    if(t>ROOM.ctlAt){ROOM.ctlAt=t+(C.state==='lobby'?500:200);say(['c',ID,ROOM.seq++,C.race,C.state,C.seed,round(C.start),round(C.quake),C.ids,round(C.hold),round(C.go),C.by,C.end])}
   }else if(t>ROOM.askAt){ROOM.askAt=t+(ROOM.rtt>1e8?500:3000);ROOM.rtt+=3;say(['q',ID,t])}
   if(pend==='go'&&t>ROOM.goAt){ROOM.goAt=t+400;if(ROOM.host)begin();else say(['go',ID]);
     if(!ROOM.peers.size){waiting=false;pend=null;label()}}
@@ -840,9 +883,14 @@ function roomPump(t){
   const known=ROOM.off!==null&&(ROOM.host||ROOM.ctlSeen&&t-ROOM.ctlSeen<8000);NET.ok=known&&ROOM.peers.size>0;
   if(known){NET.off=ROOM.off;NET.last=t;const hn=t+ROOM.off;
     const seat=id=>{if(id===ID)return me;const p=ROOM.peers.get(id);if(!p)return{id,name:'...',d:0,x:0,h:0,v:0,f:0,ms:0};
-      const on=p.race===C.race;return{id,name:p.name,d:on?p.d+p.v*clamp((hn-p.ts)/1000,0,1.5):0,x:p.x,h:p.h,v:on?p.v:0,f:p.f,ms:on?p.ms:0}};
+      const on=p.race===C.race,still=C.hold&&!(C.go&&hn>=C.go);return{id,name:p.name,d:on?p.d+(still?0:p.v*clamp((hn-p.ts)/1000,0,1.5)):0,x:p.x,h:p.h,v:on&&!still?p.v:0,f:p.f,ms:on?p.ms:0}};
     const ids=C.state==='lobby'&&!(R&&R.num===C.race&&R.kind==='net')?racers():C.ids;
-    NET.st={now:hn,race:C.race,state:C.state,seed:C.seed,start:C.start,quake:C.quake,players:ids.map(seat),top:[]};onState(NET.st,t)}
+    NET.st={now:hn,race:C.race,state:C.state,seed:C.seed,start:C.start,quake:C.quake,players:ids.map(seat),top:[]};
+    if(R&&R.num===C.race&&(R.kind==='net'||R.kind==='watch')){
+      const st=C.start-ROOM.off;R.hold=C.hold?C.hold-ROOM.off:0;R.goAt=C.go?C.go-ROOM.off:0;if(abs(R.start-st)>80)R.start=st;
+      if(C.end===C.race&&(mode==='race'||mode==='finish')){endWatch();$('pop').textContent='';return}}
+    onState(NET.st,t)}
+  askPump(t,C);haltScreen(t,C);
   // Say where things stand
   const all=[...ROOM.peers.values()],nm=p=>p.name==='NEW'?'Your friend':p.name,in_=all.filter(p=>!p.watch).map(nm),out=all.filter(p=>p.watch).map(nm),n=all.length,up=ROOM.links.some(l=>l.ready);
   const line=!up?'Connecting...':n?(in_.length?in_.join(' and ')+(in_.length>1?' are here. ':' is here. '):'')+(out.length?out.join(' and ')+(out.length>1?' are watching. ':' is watching. '):'')+(racers().length?'Press Race when everyone is ready':'Someone has to race'):ROOM.host?'Waiting for your friend to open the link':'Waiting for your friend to come back to the game';
@@ -867,7 +915,8 @@ async function sendInvite(){
   try{if(navigator.share)await navigator.share({title:'Kestrel',text:(NAME||'A friend')+' wants to race you in Kestrel',url});else{await navigator.clipboard.writeText(url);$('rcopy').textContent='Link copied. Paste it in a message to your friend.'}ROOM.shared=true}
   catch(e){$('rcopy').textContent=url}}
 if(!BOARD){
-  show('friend',1);$('friend').onclick=friendRace;$('rsend').onclick=sendInvite;$('rx').onclick=()=>show('room',0);$('quakeb').addEventListener('mousedown',pressQuake);
+  show('friend',1);$('friend').onclick=friendRace;$('rsend').onclick=sendInvite;$('rx').onclick=()=>show('room',0);$('quakeb').addEventListener('mousedown',pressQuake);$('stop').onclick=()=>ask('stop');$('hgo1').onclick=()=>ask('go');$('hend').onclick=()=>ask('end');
+  addEventListener('keydown',e=>{if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat&&ROOM.code&&R&&mode==='race')ask(R.hold?'go':'stop')});
   for(const k in PRANKS)$('pk-'+k).onclick=()=>prank(k);$('pk-quake').onclick=pressQuake;$('pk-next').onclick=follow;
   $('rwatch').onclick=()=>{ROOM.watch=!ROOM.watch;ROOM.sendAt=0};
   addEventListener('keydown',e=>{const k={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'hop',Space:'hop',ArrowDown:'slow',KeyS:'flip',KeyB:'boost'}[e.code];if(!R||R.kind!=='watch'||mode!=='race'||e.repeat)return;if(k){e.preventDefault();prank(k)}else if(e.code==='KeyQ')pressQuake();else if(e.code==='KeyN')follow()});
@@ -978,9 +1027,9 @@ function render(t){
   const m=R.me;if(m&&!m.fin&&m.dead<=0)for(const c of R.cars)if(c.kind!=='me'&&!c.dead&&abs(c.d-m.d)<4&&abs(c.x-m.x)<2.3&&abs(c.y-m.y)<1.2&&rt()>.8){m.x+=(m.x>=c.x?1:-1)*dt*9;if(random()<.4)puff((c.px+me.px)/2,me.py+.4,(c.pz+me.pz)/2,J()*14,4,J()*14,.35,.15,1,.8,.4,1);shake=max(shake,.12)}
   camera(dt);fn=0;for(const c of R.cars)shadow(c);
   if(me.on&&random()<.7)puff(me.px+J(),me.py+.3,me.pz+J(),J()*5,J()*4,J()*5,.4,.22,.3,1,.85,1);
-  for(const c of R.cars)if((!c.dead||c.kind==='me')&&(c===me||mode!=='race'||c.d>me.d-4))trails(c,dt);drawPuffs(dt);streaks(dt,me.v,mode==='race'||mode==='title'?clamp((me.v-48)/42,0,1)*(mode==='title'?.5:1)*(.55+cq*.6):0);
+  for(const c of R.cars)if((!c.dead||c.kind==='me')&&(c===me||mode!=='race'||c.d>me.d-4))trails(c,dt);drawPuffs(dt);streaks(dt,me.v,!held()&&(mode==='race'||mode==='title')?clamp((me.v-48)/42,0,1)*(mode==='title'?.5:1)*(.55+cq*.6):0);
   draw();hud(t);
-  const pr=(me.d-S0)/(T.fin-S0);A.heat=mode==='race'?(rt()<0?0:pr>.72||me.on?3:pr>.3?2:1):0;engine(mode==='race'?me.v:0,me.on,me.air,mode==='race');
+  const pr=(me.d-S0)/(T.fin-S0);A.heat=mode==='race'?(rt()<0?0:pr>.72||me.on?3:pr>.3?2:1):0;if(held())A.heat=0;engine(mode==='race'&&!held()?me.v:0,me.on&&!held(),me.air,mode==='race'&&!held());
   set($('rush').style,'opacity',(.25+cq*.55).toFixed(2));
   if(mode==='finish'&&t>resAt){mode='results';resKey='';show('results',1);$('hud').classList.remove('on')}
   if(mode==='race'&&rt()>150&&R.kind!=='watch'){mode='results';resKey='';R.pb=false;R.old=+store('best')||0;show('results',1);$('hud').classList.remove('on')}
