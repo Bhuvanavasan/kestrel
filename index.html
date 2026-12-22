@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Kestrel</title>
 <meta name="description" content="A fast 3D race along a high road above the clouds. Steer by touch or tilt, jump the gaps, beat three rivals. Plays in your browser.">
-<meta name="build" content="ded02599">
+<meta name="build" content="e54358da">
 <link rel="canonical" href="https://bhuvanavasan.github.io/kestrel/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://bhuvanavasan.github.io/kestrel/">
 <meta property="og:title" content="Kestrel, race the high road"><meta property="og:description" content="A fast 3D race along a high road above the clouds. Steer by touch or tilt, jump the gaps, beat three rivals. Plays in your browser.">
@@ -315,7 +315,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches?.3:1;
 let gl=null;try{gl=cv.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){}
 const CAP=330000,buf=new ArrayBuffer(CAP*28),bf=new Float32Array(buf),bi=new Int8Array(buf),bu=new Uint8Array(buf);
 let vn=0,cr=1,cg=1,cb=1,ck=255,cs=-999,ox=0,oy=0,oz=0; // current colour, kind, track distance, outward reference point
-const KROCK=32,KGLOW=64,KTINT=128,KMAT=255;
+const KROCK=32,KGLOW=64,KLAMP=92,KTINT=128,KMAT=255;   // KLAMP: a small light in its own colour
 const col=(h,k=KMAT,l=1)=>{cr=min(255,(h>>16)*l);cg=min(255,(h>>8&255)*l);cb=min(255,(h&255)*l);ck=k};
 function vert(x,y,z,nx,ny,nz,u,v){if(vn>=CAP)return;const f=vn*7,b=vn*28;bf[f]=x;bf[f+1]=y;bf[f+2]=z;bi[b+12]=nx*127;bi[b+13]=ny*127;bi[b+14]=nz*127;bu[b+16]=cr;bu[b+17]=cg;bu[b+18]=cb;bu[b+19]=ck;bf[f+5]=u;bf[f+6]=v;vn++}
 function tri(a,b,c){
@@ -349,42 +349,71 @@ const SHAPES=['Kestrel','Dart','Manta','Twin','Comet'];
 function craftMesh(shape){vn=0;cs=-999;
   const tint=()=>col(0xffffff,KTINT),trim=()=>col(0xffffff,KTRIM),glass=()=>col(0x123038);
   const fin=(x0,x1,y0,y1,z0,z1,z2,z3,w=.035)=>hull([[x0-w,y0,z0],[x0+w,y0,z0],[x0+w,y0,z1],[x0-w,y0,z1],[x1-w*.7,y1,z2],[x1+w*.7,y1,z2],[x1+w*.7,y1,z3],[x1-w*.7,y1,z3]]);
-  const wingOf=q=>(x0,za,zb,x1,zc,zd,t0,t1,y0,y1)=>hull([[q*x0,y0,za],[q*x0,y0,zb],[q*x1,y1,zd],[q*x1,y1,zc],[q*x0,y0+t0,za+.1],[q*x0,y0+t0,zb],[q*x1,y1+t1,zd],[q*x1,y1+t1,zc+.06]]);
+  const wingOf=q=>(x0,za,zb,x1,zc,zd,t0,t1,y0,y1)=>{hull([[q*x0,y0,za],[q*x0,y0,zb],[q*x1,y1,zd],[q*x1,y1,zc],[q*x0,y0+t0,za+.1],[q*x0,y0+t0,zb],[q*x1,y1+t1,zd],[q*x1,y1+t1,zc+.06]]);
+    if(x1-x0<.8)return;const keep=[cr,cg,cb,ck];
+    const strip=(a,b,e0,e1,lift)=>{const P=(f,back,h)=>[q*mix(x0,x1,f),mix(y0+t0,y1+t1,f)+h,back>=0?mix(zb,zd,f)-back:mix(za+.1,zc+.06,f)-back-.0];
+      hull([P(a,e0,-.03),P(a,e1,-.03),P(b,e1,-.03),P(b,e0,-.03),P(a,e0,lift),P(a,e1,lift),P(b,e1,lift),P(b,e0,lift)])};
+    col(0x2a4d57);strip(.18,.52,.3,-.0,.02);strip(.57,.92,.3,-.0,.02);          // two flaps with a gap between them
+    [cr,cg,cb,ck]=keep}
   const engine=q=>{col(0x2a4d57);loft([ringZ(.35,q*.66,.17,.18,.52),ringZ(.7,q*.68,.27,.1,.62),ringZ(1.7,q*.68,.29,.08,.64),ringZ(2.15,q*.68,.22,.15,.57)]);
+    col(0x0c1d22);loft([ringZ(.27,q*.655,.12,.23,.47),ringZ(.36,q*.66,.14,.21,.49)]);                 // intake mouth with a spinner in it
+    trim();loft([ringZ(.18,q*.655,.02,.33,.37,6),ringZ(.3,q*.655,.055,.29,.41,6)]);
+    loft([ringZ(.92,q*.68,.285,.085,.635),ringZ(1.02,q*.68,.292,.078,.642)]);                         // painted band
+    col(0x1b353d);for(const z of[1.2,1.34,1.48])box(q*.68-.13,q*.68+.13,.6,.675,z,z+.07);              // cooling slats
+    col(0x8fa3a6);loft([ringZ(1.98,q*.68,.262,.1,.62),ringZ(2.08,q*.68,.255,.107,.613)]);             // metal collar, then the nozzle's petals
+    for(let i=0;i<8;i++){const a=(i+.5)/8*PI*2,b=.33,x=q*.68,y=.36,P=(t,R,z)=>[x+cos(t)*R,y+sin(t)*R,z];
+      col(i%2?0x35525a:0x24414a);hull([P(a-b,.2,2.08),P(a+b,.2,2.08),P(a+b,.265,2.08),P(a-b,.265,2.08),P(a-b*.8,.175,2.42),P(a+b*.8,.175,2.42),P(a+b*.8,.205,2.42),P(a-b*.8,.205,2.42)])}
     col(0xffffff,KGLOW);loft([ringZ(2.17,q*.68,.18,.19,.53),ringZ(2.3,q*.68,.14,.23,.49)])};
+  // Glass with a frame: two hoops round it and a bar along the top
+  const canopy=(R,n)=>{glass();loft(R);const hoop=(k,t,e)=>{const m=[0,0];for(const p of R[k])m[1]+=p[1]/n;const w=[0,0];for(const p of R[k+1])w[1]+=p[1]/n;
+      return R[k].map((p,i)=>{const o=R[k+1][i],cy=mix(m[1],w[1],t);return[mix(p[0],o[0],t)*(1+e),cy+(mix(p[1],o[1],t)-cy)*(1+e),mix(p[2],o[2],t)]})};
+    trim();loft([hoop(0,.86,.05),hoop(0,.98,.05)]);loft([hoop(1,.8,.05),hoop(1,.93,.05)]);
+    const top=k=>[max(...R[k].map(p=>p[1])),R[k][0][2]],a=top(1),b=top(2);hull([[-.025,a[0]-.05,a[1]],[.025,a[0]-.05,a[1]],[.025,b[0]-.05,b[1]],[-.025,b[0]-.05,b[1]],[-.018,a[0]+.02,a[1]],[.018,a[0]+.02,a[1]],[.018,b[0]+.02,b[1]],[-.018,b[0]+.02,b[1]]])};
+  // The back of the body: a dark grille with a light bar, the part a racer sees most
+  const tail=(z,w,y0,y1)=>{const h=y1-y0,c=(y0+y1)/2;col(0x14282e);loft([ringZ(z-.04,0,w*.84,y0+h*.08,y1-h*.08),ringZ(z+.05,0,w*.76,y0+h*.12,y1-h*.12)]);
+    col(0x3b5a62);for(const e of[-.24,.24])box(-w*.5,w*.5,c+h*e-.014,c+h*e+.014,z+.04,z+.075);
+    col(0xff3a24,KLAMP);box(-w*.6,w*.6,c-.022,c+.022,z+.04,z+.085)};
+  const lamp=(q,x,y,z)=>{col(q<0?0xff4030:0x35e08a,KLAMP);box(q*x-.035,q*x+.035,y-.03,y+.03,z-.05,z+.05)};
+  // Spine: a raised duct with slats and an aerial
+  const spine=(z0,y0,z1,y1)=>{const w=.075;col(0x2a4d57);hull([[-w,y0-.08,z0],[w,y0-.08,z0],[w,y1-.08,z1],[-w,y1-.08,z1],[-w*.6,y0+.05,z0+.08],[w*.6,y0+.05,z0+.08],[w*.6,y1+.05,z1],[-w*.6,y1+.05,z1]]);
+    trim();for(let i=1;i<4;i++){const t=i/4,y=mix(y0,y1,t)+.045,z=mix(z0,z1,t);box(-.06,.06,y-.02,y+.025,z-.03,z+.03)}
+    col(0x24414a);fin(0,0,y0,y0+.34,z0+.1,z0+.24,z0+.24,z0+.3,.012)};
   if(shape===1){                                            // Dart: long needle on a delta wing
     tint();loft([ringZ(-3.2,0,.05,.24,.32),ringZ(-2.2,0,.2,.14,.44),ringZ(-.8,0,.34,.06,.62),ringZ(.6,0,.42,.04,.68),ringZ(1.9,0,.28,.16,.54)]);
     trim();loft([ringZ(-3.6,0,.025,.26,.3,6),ringZ(-3,0,.12,.19,.37,6),ringZ(-2.75,0,.16,.16,.41,6)]);
-    glass();loft([ringZ(-1.7,0,.06,.46,.56,6),ringZ(-1,0,.2,.46,.8,6),ringZ(-.2,0,.22,.48,.84,6),ringZ(.7,0,.08,.52,.7,6)]);
-    tint();fin(0,0,.6,1.55,.5,1.9,1.55,2.15);trim();fin(0,0,1.5,1.72,1.5,2.13,1.7,2.2,.03);
-    for(const q of[-1,1]){const w=wingOf(q);tint();w(.3,-1.7,1.7,1.85,1.15,1.85,.15,.07,.22,.16);trim();w(1.85,1.15,1.85,2.2,1.6,2,.07,.04,.16,.14);tint();w(.18,-2.1,-1.6,.75,-1.55,-1.35,.08,.04,.3,.36);engine(q)}
+    canopy([ringZ(-1.7,0,.06,.46,.56,6),ringZ(-1,0,.2,.46,.8,6),ringZ(-.2,0,.22,.48,.84,6),ringZ(.7,0,.08,.52,.7,6)],6);
+    tint();fin(0,0,.6,1.55,.5,1.9,1.55,2.15);trim();fin(0,0,1.5,1.72,1.5,2.13,1.7,2.2,.03);tail(1.9,.28,.16,.54);col(0xff3a24,KLAMP);box(-.03,.03,1.55,1.66,2.17,2.23);
+    col(0x2a4d57);fin(0,0,.9,1.35,1.62,1.9,1.9,2.1,.055);
+    for(const q of[-1,1]){const w=wingOf(q);tint();w(.3,-1.7,1.7,1.85,1.15,1.85,.15,.07,.22,.16);trim();w(1.85,1.15,1.85,2.2,1.6,2,.07,.04,.16,.14);lamp(q,2.2,.17,2);tint();w(.18,-2.1,-1.6,.75,-1.55,-1.35,.08,.04,.3,.36);engine(q)}
   }else if(shape===2){                                      // Manta: one broad curved wing with horns and a tail
     tint();loft([ringZ(-1.8,0,.34,.2,.42),ringZ(-1.15,0,.78,.1,.56),ringZ(0,0,1.05,.04,.68),ringZ(1.1,0,.9,.08,.62),ringZ(1.95,0,.42,.2,.5)]);
-    glass();loft([ringZ(-1.35,0,.12,.46,.56,6),ringZ(-.7,0,.36,.48,.8,6),ringZ(.1,0,.38,.5,.84,6),ringZ(.9,0,.12,.54,.68,6)]);
-    trim();loft([ringZ(1.85,0,.09,.28,.44,6),ringZ(3.2,0,.025,.36,.42,6)]);
-    for(const q of[-1,1]){const w=wingOf(q);tint();w(.7,-1.25,1.35,1.6,-.45,1.2,.24,.15,.2,.36);w(1.6,-.45,1.2,2.1,.45,1.35,.15,.07,.36,.24);trim();w(2.1,.45,1.35,2.4,1.1,1.6,.07,.03,.24,.02);
+    canopy([ringZ(-1.35,0,.12,.46,.56,6),ringZ(-.7,0,.36,.48,.8,6),ringZ(.1,0,.38,.5,.84,6),ringZ(.9,0,.12,.54,.68,6)],6);
+    trim();loft([ringZ(1.85,0,.09,.28,.44,6),ringZ(3.2,0,.025,.36,.42,6)]);tail(1.95,.42,.2,.5);spine(1.05,.62,1.85,.52);col(0xff3a24,KLAMP);box(-.03,.03,.36,.42,3.18,3.26);
+    for(const q of[-1,1]){const w=wingOf(q);tint();w(.7,-1.25,1.35,1.6,-.45,1.2,.24,.15,.2,.36);w(1.6,-.45,1.2,2.1,.45,1.35,.15,.07,.36,.24);trim();w(2.1,.45,1.35,2.4,1.1,1.6,.07,.03,.24,.02);lamp(q,2.4,.04,1.6);
       loft([ringZ(-1.5,q*.42,.13,.22,.42,6),ringZ(-2.2,q*.5,.08,.2,.34,6),ringZ(-2.7,q*.42,.02,.22,.26,6)]);engine(q)}
   }else if(shape===3){                                      // Twin: two hulls with a cabin slung between them
     tint();hull([[-.95,.2,-.35],[-.95,.2,1],[.95,.2,1],[.95,.2,-.35],[-.95,.36,-.2],[-.95,.36,1],[.95,.36,1],[.95,.36,-.2]]);
     loft([ringZ(-1.5,0,.08,.26,.36),ringZ(-.8,0,.3,.12,.58),ringZ(.4,0,.34,.1,.62),ringZ(1.3,0,.16,.2,.5)]);
-    glass();loft([ringZ(-1,0,.08,.48,.58,6),ringZ(-.4,0,.24,.5,.88,6),ringZ(.3,0,.24,.5,.86,6),ringZ(.95,0,.08,.52,.66,6)]);
-    trim();hull([[-1.15,1.02,1.65],[-1.15,1.02,2.05],[1.15,1.02,2.05],[1.15,1.02,1.65],[-1.15,1.08,1.7],[-1.15,1.08,2.05],[1.15,1.08,2.05],[1.15,1.08,1.7]]);
+    canopy([ringZ(-1,0,.08,.48,.58,6),ringZ(-.4,0,.24,.5,.88,6),ringZ(.3,0,.24,.5,.86,6),ringZ(.95,0,.08,.52,.66,6)],6);
+    trim();hull([[-1.15,1.02,1.65],[-1.15,1.02,2.05],[1.15,1.02,2.05],[1.15,1.02,1.65],[-1.15,1.08,1.7],[-1.15,1.08,2.05],[1.15,1.08,2.05],[1.15,1.08,1.7]]);tail(1.3,.16,.2,.5);
+    col(0x2a4d57);box(-.95,.95,1.07,1.095,1.86,2.08);col(0xff3a24,KLAMP);box(-.5,.5,1.03,1.065,2.045,2.08);
     for(const q of[-1,1]){const w=wingOf(q);tint();loft([ringZ(-2.6,q*1.05,.05,.22,.32),ringZ(-1.6,q*1.05,.25,.08,.5),ringZ(0,q*1.02,.33,.04,.62),ringZ(1.5,q*.95,.28,.08,.58),ringZ(2.05,q*.92,.18,.16,.5)]);
       trim();loft([ringZ(-2.85,q*1.05,.025,.25,.3,6),ringZ(-2.4,q*1.05,.12,.17,.38,6),ringZ(-2.2,q*1.05,.16,.15,.42,6)]);
-      tint();w(1.25,.1,1.3,2.1,.95,1.5,.12,.05,.26,.32);fin(q*1.05,q*1.12,.5,1.05,1.1,2,1.65,2.1,.04);engine(q)}
+      tint();w(1.25,.1,1.3,2.1,.95,1.5,.12,.05,.26,.32);fin(q*1.05,q*1.12,.5,1.05,1.1,2,1.65,2.1,.04);lamp(q,2.1,.35,1.5);engine(q)}
   }else if(shape===4){                                      // Comet: a fat rocket from an old space comic
     tint();loft([ringZ(-2.3,0,.16,.26,.52,10),ringZ(-1.7,0,.42,.08,.8,10),ringZ(-.5,0,.66,0,.98,10),ringZ(.8,0,.62,0,.94,10),ringZ(1.9,0,.34,.18,.72,10)]);
     trim();loft([ringZ(-3.1,0,.02,.37,.41,8),ringZ(-2.6,0,.09,.31,.47,8),ringZ(-2.2,0,.2,.23,.56,8)]);
-    glass();loft([ringZ(-1.35,0,.12,.72,.84,8),ringZ(-.8,0,.33,.72,1.2,8),ringZ(-.2,0,.35,.74,1.26,8),ringZ(.4,0,.14,.82,1.02,8)]);
-    trim();fin(0,0,.85,1.75,.7,1.9,1.75,2.4,.05);
-    for(const q of[-1,1]){const w=wingOf(q);tint();w(.5,-.1,1.4,1.85,1,2,.18,.09,.26,.12);trim();loft([ringZ(.55,q*1.98,.02,.13,.17,8),ringZ(1.05,q*1.98,.13,.02,.28,8),ringZ(1.9,q*1.98,.13,.02,.28,8),ringZ(2.3,q*1.98,.05,.1,.2,8)]);engine(q)}
+    canopy([ringZ(-1.35,0,.12,.72,.84,8),ringZ(-.8,0,.33,.72,1.2,8),ringZ(-.2,0,.35,.74,1.26,8),ringZ(.4,0,.14,.82,1.02,8)],8);
+    trim();fin(0,0,.85,1.75,.7,1.9,1.75,2.4,.05);tail(1.9,.34,.18,.72);col(0x2a4d57);fin(0,0,1,1.5,1.7,2.02,2.1,2.36,.07);col(0xff3a24,KLAMP);box(-.03,.03,1.6,1.7,2.38,2.44);
+    for(const q of[-1,1]){const w=wingOf(q);tint();w(.5,-.1,1.4,1.85,1,2,.18,.09,.26,.12);trim();loft([ringZ(.55,q*1.98,.02,.13,.17,8),ringZ(1.05,q*1.98,.13,.02,.28,8),ringZ(1.9,q*1.98,.13,.02,.28,8),ringZ(2.3,q*1.98,.05,.1,.2,8)]);lamp(q,1.98,.15,2.32);engine(q)}
   }else{                                                    // Kestrel: the original
     tint();loft([ringZ(-2.75,0,.06,.24,.32),ringZ(-2,0,.27,.1,.46),ringZ(-1,0,.46,.04,.66),ringZ(.2,0,.56,.02,.74),ringZ(1.3,0,.46,.08,.66),ringZ(1.95,0,.26,.2,.52)]);
     trim();loft([ringZ(-2.9,0,.03,.26,.3,6),ringZ(-2.55,0,.13,.2,.38,6),ringZ(-2.3,0,.21,.14,.44,6)]);
-    glass();loft([ringZ(-1.35,0,.08,.52,.64,6),ringZ(-.75,0,.25,.5,.9,6),ringZ(0,0,.29,.5,.98,6),ringZ(.95,0,.1,.55,.76,6)]);
+    canopy([ringZ(-1.35,0,.08,.52,.64,6),ringZ(-.75,0,.25,.5,.9,6),ringZ(0,0,.29,.5,.98,6),ringZ(.95,0,.1,.55,.76,6)],6);
     for(const q of[-1,1]){const w=wingOf(q);tint();w(.4,-.75,1.35,1.5,.45,1.55,.17,.1,.28,.2);trim();w(1.5,.45,1.55,2.05,1,1.75,.1,.05,.2,.16);
       tint();hull([[q*2,.12,1],[q*2.07,.12,1],[q*2.07,.12,1.85],[q*2,.12,1.85],[q*2.2,.85,1.6],[q*2.25,.85,1.6],[q*2.25,.85,2.05],[q*2.2,.85,2.05]]);engine(q);
-      trim();hull([[q*.3,.6,.9],[q*.36,.6,.9],[q*.36,.55,1.8],[q*.3,.55,1.8],[q*.5,1.12,1.65],[q*.54,1.12,1.65],[q*.54,1.12,2],[q*.5,1.12,2]])}
+      trim();hull([[q*.3,.6,.9],[q*.36,.6,.9],[q*.36,.55,1.8],[q*.3,.55,1.8],[q*.5,1.12,1.65],[q*.54,1.12,1.65],[q*.54,1.12,2],[q*.5,1.12,2]]);lamp(q,2.235,.82,2.06)}
+    tail(1.95,.26,.2,.52);spine(1,.69,1.88,.54);
   }
   return upload(new Uint8Array(buf,0,vn*28),vn)}
 const upload=(data,n,old)=>{const b=old||gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return{b,n}};
@@ -481,9 +510,12 @@ if(k>100.&&k<200.){c=uTint*uTint;if(uGl>0.&&uPat>.5){float x=abs(vM.x),z=vM.z,m;
 if(uPat<1.5)m=step(x,.13)+step(1.25,x)*step(x,1.45);else if(uPat<2.5)m=step(.35,sin(z*5.2+x*3.4+sin(x*7.)*.5));else if(uPat<3.5)m=step(1.05,x)+step(z,-1.35);else m=step(.35,z)*step(.5,fract((floor(vM.x*3.2)+floor(z*3.2))*.5));
 c=mix(c,uTrim*uTrim,clamp(m,0.,1.));}}
 if(k>210.&&k<240.)c=uTrim*uTrim;
+if(uGl>0.&&k>100.&&k<240.){float nr=1.-smoothstep(16.,42.,d),up=smoothstep(.55,.85,abs(n.y));vec2 g=vec2(abs(vM.x)/.47+.23,vM.z/.62+.31);vec2 e=abs(fract(g)-.5);
+float sm=max(step(e.x,.026)*up,step(e.y,.02));c*=1.-nr*.42*sm;c*=1.+nr*.13*(fract(sin(dot(floor(g+.5),vec2(12.7,78.2))+sign(vM.x)*3.)*437.5)-.5);}
 vec3 L=normalize(vec3(.72,.62,-.12));float f=max(dot(n,L),0.),b=n.y*.5+.5;
 vec3 o=c*(vec3(1.95,1.42,.92)*f+mix(vec3(.74,.50,.40),vec3(.62,.74,.84),b));
 float r=1.-max(dot(n,-w),0.);if(uGl>0.){vec3 R=reflect(w,n);o+=haze(R)*(.07+.5*r*r*r)*smoothstep(-.3,.5,R.y)+vec3(1.6,1.2,.7)*pow(max(dot(R,normalize(vec3(.5,.62,-.3))),0.),28.);}
+if(k>85.&&k<100.)o=vC.rgb*vC.rgb*2.6+.05;
 if(k>50.&&k<80.)o=(uGl>0.?uGlow:c*(1.15+1.3*pow(max(n.y,0.),2.)+.5*r)+.12);
 gl_FragColor=vec4(tone(fog(o,vP,w,d)),1.);}`;
 const FD=`#extension GL_OES_standard_derivatives:enable
